@@ -1,0 +1,59 @@
+# 依赖
+node_modules/
+.pnp
+.pnp.js
+
+# 构建产物
+.next/
+out/
+dist/
+
+# 数据库（运行时通过 volume 挂载）
+prisma/dev.db
+prisma/dev.db-journal
+
+# 上传文件（运行时通过 volume 挂载）
+public/uploads/*
+
+# 环境变量（在服务器上单独创建）
+.env
+.env.local
+.env.production
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 文档
+*.md
+!AGENTS.md
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+npm-debug.log*
+
+# 测试
+__tests__/
+*.test.ts
+*.spec.ts
+
+# 大文件 / 游离数据库
+dev.zip
+dev.db

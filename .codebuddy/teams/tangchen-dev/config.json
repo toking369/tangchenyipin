@@ -1,0 +1,18 @@
+{
+  "name": "tangchen-dev",
+  "leadAgentId": "96aa1c26eb264eeeb8632e63aee355a0",
+  "workspacePath": "c:/Users/WindowsU3/Desktop/workspace/learn/book/book1",
+  "createdAt": "2026-06-27T05:34:16.023Z",
+  "options": {
+    "workspacePath": "c:/Users/WindowsU3/Desktop/workspace/learn/book/book1",
+    "isAutoTeam": false
+  },
+  "members": [
+    {
+      "memberId": "team-lead@tangchen-dev",
+      "name": "team-lead",
+      "role": "Team Lead - coordinates the team and interacts with the user"
+    }
+  ],
+  "isAutoTeam": false
+}

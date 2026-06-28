@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// 用户表
+model User {
+  id           String   @id @default(uuid())
+  name         String   @unique // 昵称，唯一不可重复
+  account      String   @unique // 登录账号 4-8位字母数字，首位字母
+  password     String
+  roomArea     String   // B 或 C
+  roomBuilding Int      // 楼栋号
+  roomUnit     String   // 4位房号尾数
+  roomNumber   String   // 完整房号 B2-0803 (每房最多2个账号)
+  avatar       String?
+  role         String   @default("resident") // admin, committee, property, resident
+  status       String   @default("active")   // active, disabled
+  invitedBy    String?  // 邀请人ID
+  nameUpdatedAt DateTime? // 上次修改昵称时间，null 表示从未改过
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sentMessages     Message[]       @relation("MessageSender")
+  groupMembers     GroupMember[]
+  voteRecords      VoteRecord[]
+  marketItems      MarketItem[]
+  announcements    Announcement[]
+  votesCreated     Vote[]          @relation("VoteCreator")
+  groupsCreated    Group[]         @relation("GroupCreator")
+  inviteCodes      InviteCode[]    @relation("InviteCodeGenerator")
+  invitedUsers     User[]          @relation("UserInviter")
+  inviter          User?           @relation("UserInviter", fields: [invitedBy], references: [id])
+  forumPosts       ForumPost[]
+  forumComments    ForumComment[]
+}
+
+// 邀请码表
+model InviteCode {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  type        String   @default("user") // admin, user, temporary
+  generatedBy String   // 生成者ID
+  generatedByUser User @relation("InviteCodeGenerator", fields: [generatedBy], references: [id])
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+}
+
+// 群组表
+model Group {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  coverImage  String?
+  type        String   @default("custom") // default, building, custom, official
+  isPublic    Boolean  @default(true)
+  createdBy   String
+  creator     User     @relation("GroupCreator", fields: [createdBy], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members  GroupMember[]
+  messages Message[]
+}
+
+// 群组成员表
+model GroupMember {
+  id       String   @id @default(uuid())
+  groupId  String
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     String   @default("member") // owner, admin, member
+  joinedAt DateTime @default(now())
+
+  @@unique([groupId, userId])
+}
+
+// 消息表
+model Message {
+  id        String   @id @default(uuid())
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId    String
+  sender    User     @relation("MessageSender", fields: [userId], references: [id])
+  content   String
+  type      String   @default("text") // text, image, file, system
+  createdAt DateTime @default(now())
+}
+
+// 投票表
+model Vote {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  options     String   // JSON string of options array
+  type        String   @default("single") // single, multiple, score
+  permissions String   @default("all") // all, building, committee
+  endAt       DateTime
+  createdBy   String
+  creator     User     @relation("VoteCreator", fields: [createdBy], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  records VoteRecord[]
+}
+
+// 投票记录表
+model VoteRecord {
+  id        String   @id @default(uuid())
+  voteId    String
+  vote      Vote     @relation(fields: [voteId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  option    Int      // 选项索引
+  createdAt DateTime @default(now())
+
+  @@unique([voteId, userId, option])
+}
+
+// 二手信息表
+model MarketItem {
+  id          String   @id @default(uuid())
+  type        String   // sell, buy, exchange
+  category    String   // furniture, electronics, clothing, kids, other
+  title       String
+  description String
+  price       Float?
+  images      String   // JSON string of image URLs
+  contact     String?
+  status      String   @default("active") // active, sold, removed
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 公告表
+model Announcement {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  category  String   @default("news") // committee, property, news, urgent
+  isPinned  Boolean  @default(false)
+  createdBy String
+  creator   User     @relation(fields: [createdBy], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 贴吧帖子表
+model ForumPost {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  type      String   @default("discussion")
+  category  String   @default("daily")
+  images    String?  // JSON string of image URLs
+  userId    String
+  author    User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  comments ForumComment[]
+}
+
+// 分类/类型配置表 - 统一管理所有模块的分类与类型
+model Category {
+  id        String   @id @default(cuid())
+  name      String           // 显示名称 (e.g. "讨论", "家具")
+  key       String           // 唯一标识 (e.g. "discussion", "furniture")
+  scope     String           // forum_type | forum_category | market_type | market_category
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([key, scope])
+}
+
+// 贴吧评论表
+model ForumComment {
+  id        String   @id @default(uuid())
+  content   String
+  postId    String
+  post      ForumPost     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  author    User          @relation(fields: [userId], references: [id])
+  parentId  String?
+  parent    ForumComment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   ForumComment[] @relation("CommentReplies")
+  createdAt DateTime      @default(now())
+}

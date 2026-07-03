@@ -57,6 +57,8 @@ export const FORUM_TYPES = [
 ] as const;
 
 export const FORUM_CATEGORIES = [
+  { value: "feedback", label: "功能建议" },
+  { value: "carpool", label: "顺风车" },
   { value: "daily", label: "生活闲聊" },
   { value: "help", label: "邻里互助" },
   { value: "suggestion", label: "社区建议" },

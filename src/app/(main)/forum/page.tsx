@@ -10,6 +10,8 @@ import {
   Loader2,
   FileText,
   ImageIcon,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 import { FORUM_CATEGORIES, FORUM_TYPES } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -98,6 +100,31 @@ export default function ForumPage() {
           发布帖子
         </button>
       </div>
+
+      {/* 提建议横幅 */}
+      <button
+        onClick={() =>
+          router.push("/forum/create?type=suggestion&category=feedback")
+        }
+        className="group relative w-full mb-4 flex-shrink-0 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/12 via-primary/6 to-transparent px-5 py-4 text-left hover:border-primary/40 hover:from-primary/18 transition-all"
+      >
+        <div className="flex items-center gap-4">
+          <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+            <Sparkles className="w-5 h-5 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-sm gold-text">提建议 / 提需求</p>
+            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+              为社区平台出谋划策，您的每一条建议都会被认真对待
+            </p>
+          </div>
+          <span className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-medium group-hover:gap-1.5 transition-all flex-shrink-0">
+            立即提建议
+            <ArrowRight className="w-3.5 h-3.5" />
+          </span>
+          <ArrowRight className="sm:hidden w-4 h-4 text-primary flex-shrink-0" />
+        </div>
+      </button>
 
       {/* 分类筛选 */}
       <div className="flex flex-wrap gap-2 mb-3 flex-shrink-0">

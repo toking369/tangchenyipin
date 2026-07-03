@@ -231,23 +231,3 @@ html:not(.dark) .card-hover:hover {
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
-
-/* 消息气泡 */
-.chat-bubble-mine {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1));
-  border: 1px solid rgba(212, 175, 55, 0.2);
-}
-.chat-bubble-other {
-  background: rgba(22, 33, 62, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-/* 浅色下消息气泡 */
-html:not(.dark) .chat-bubble-mine {
-  background: linear-gradient(135deg, #f5f0e0, #faf7ef);
-  border: 1px solid rgba(155, 116, 7, 0.12);
-}
-html:not(.dark) .chat-bubble-other {
-  background: #f3f1ec;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-}

@@ -24,18 +24,14 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  sentMessages     Message[]       @relation("MessageSender")
-  groupMembers     GroupMember[]
-  voteRecords      VoteRecord[]
   marketItems      MarketItem[]
-  announcements    Announcement[]
-  votesCreated     Vote[]          @relation("VoteCreator")
-  groupsCreated    Group[]         @relation("GroupCreator")
   inviteCodes      InviteCode[]    @relation("InviteCodeGenerator")
   invitedUsers     User[]          @relation("UserInviter")
   inviter          User?           @relation("UserInviter", fields: [invitedBy], references: [id])
   forumPosts       ForumPost[]
   forumComments    ForumComment[]
+  activitiesCreated Activity[]            @relation("ActivityCreator")
+  activitySignups   ActivitySignup[]      @relation("ActivitySignupUser")
 }
 
 // 邀请码表
@@ -47,78 +43,6 @@ model InviteCode {
   generatedByUser User @relation("InviteCodeGenerator", fields: [generatedBy], references: [id])
   expiresAt   DateTime
   createdAt   DateTime @default(now())
-}
-
-// 群组表
-model Group {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  coverImage  String?
-  type        String   @default("custom") // default, building, custom, official
-  isPublic    Boolean  @default(true)
-  createdBy   String
-  creator     User     @relation("GroupCreator", fields: [createdBy], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  members  GroupMember[]
-  messages Message[]
-}
-
-// 群组成员表
-model GroupMember {
-  id       String   @id @default(uuid())
-  groupId  String
-  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  userId   String
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role     String   @default("member") // owner, admin, member
-  joinedAt DateTime @default(now())
-
-  @@unique([groupId, userId])
-}
-
-// 消息表
-model Message {
-  id        String   @id @default(uuid())
-  groupId   String
-  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  userId    String
-  sender    User     @relation("MessageSender", fields: [userId], references: [id])
-  content   String
-  type      String   @default("text") // text, image, file, system
-  createdAt DateTime @default(now())
-}
-
-// 投票表
-model Vote {
-  id          String   @id @default(uuid())
-  title       String
-  description String?
-  options     String   // JSON string of options array
-  type        String   @default("single") // single, multiple, score
-  permissions String   @default("all") // all, building, committee
-  endAt       DateTime
-  createdBy   String
-  creator     User     @relation("VoteCreator", fields: [createdBy], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  records VoteRecord[]
-}
-
-// 投票记录表
-model VoteRecord {
-  id        String   @id @default(uuid())
-  voteId    String
-  vote      Vote     @relation(fields: [voteId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  option    Int      // 选项索引
-  createdAt DateTime @default(now())
-
-  @@unique([voteId, userId, option])
 }
 
 // 二手信息表
@@ -136,19 +60,6 @@ model MarketItem {
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-}
-
-// 公告表
-model Announcement {
-  id        String   @id @default(uuid())
-  title     String
-  content   String
-  category  String   @default("news") // committee, property, news, urgent
-  isPinned  Boolean  @default(false)
-  createdBy String
-  creator   User     @relation(fields: [createdBy], references: [id])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 // 贴吧帖子表
@@ -192,4 +103,38 @@ model ForumComment {
   parent    ForumComment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies   ForumComment[] @relation("CommentReplies")
   createdAt DateTime      @default(now())
+}
+
+// 活动表
+model Activity {
+  id           String   @id @default(uuid())
+  title        String
+  description  String
+  startAt      DateTime
+  endAt        DateTime?
+  location     String?
+  coverImage   String?
+  maxAttendees Int?
+  fee          Float?
+  contact      String?
+  status       String   @default("open") // open / closed / cancelled
+  createdBy    String
+  creator      User     @relation("ActivityCreator", fields: [createdBy], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  signups ActivitySignup[]
+}
+
+// 活动报名接龙表
+model ActivitySignup {
+  id         String   @id @default(uuid())
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation("ActivitySignupUser", fields: [userId], references: [id], onDelete: Cascade)
+  note       String?  // 报名备注（例如人数、特殊需求等）
+  createdAt  DateTime @default(now())
+
+  @@unique([activityId, userId])
 }

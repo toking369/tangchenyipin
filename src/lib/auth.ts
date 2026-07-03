@@ -3,6 +3,11 @@ import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
+// User 存在性检查的内存缓存（module-level 局部变量，避免被 Next.js dev server tree-shake）。
+// 在 User 被删除后，孤儿 session 最迟会在 60s 后自动失效。
+const userExistsCache = new Map<string, { exists: boolean; ts: number }>();
+const CACHE_TTL_MS = 60_000;
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
@@ -73,6 +78,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       // token 被清空（未记住我且超时）→ 返回无效 session 触发重定向到登录页
       if (!token.id) {
+        return { ...session, user: undefined as any } as any;
+      }
+      // User 可能已被删除（孤儿 session）→ 强制失效，要求重新登录
+      // 检查逻辑直接 inline 在 callback 内，缓存变量通过 module-level 闭包访问
+      const userId = token.id as string;
+      const cached = userExistsCache.get(userId);
+      let exists: boolean;
+      if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+        exists = cached.exists;
+      } else {
+        const u = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true },
+        });
+        exists = !!u;
+        userExistsCache.set(userId, { exists, ts: Date.now() });
+      }
+      if (!exists) {
         return { ...session, user: undefined as any } as any;
       }
       if (session.user) {

@@ -11,15 +11,10 @@ import {
   Loader2,
   Circle,
   XCircle,
-  Hash,
   Plus,
-  Lock,
-  Globe,
-  Building2,
   Trash2,
   ChevronRight,
   UserCog,
-  Users2,
   StickyNote,
   ShoppingBag,
   MessageSquareText,
@@ -32,7 +27,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-type TabKey = "users" | "groups" | "forum" | "market" | "categories";
+type TabKey = "users" | "forum" | "market" | "categories";
 
 export default function AdminPage() {
   const router = useRouter();
@@ -66,7 +61,7 @@ export default function AdminPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold gold-text">管理后台</h1>
-          <p className="text-sm text-muted-foreground">社区用户与群组管理</p>
+          <p className="text-sm text-muted-foreground">社区用户与内容管理</p>
         </div>
       </div>
 
@@ -82,17 +77,6 @@ export default function AdminPage() {
         >
           <UserCog className="w-4 h-4" />
           用户管理
-        </button>
-        <button
-          onClick={() => setActiveTab("groups")}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all ${
-            activeTab === "groups"
-              ? "bg-card text-foreground shadow-sm ring-1 ring-border/50"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Users2 className="w-4 h-4" />
-          群组管理
         </button>
         <button
           onClick={() => setActiveTab("forum")}
@@ -131,7 +115,6 @@ export default function AdminPage() {
 
       {/* Tab 内容 */}
       {activeTab === "users" && <UsersPanel />}
-      {activeTab === "groups" && <GroupsPanel />}
       {activeTab === "forum" && <ForumPanel />}
       {activeTab === "market" && <MarketPanel />}
       {activeTab === "categories" && <CategoriesPanel />}
@@ -352,212 +335,6 @@ function UsersPanel() {
   );
 }
 
-/* ==================== 群组管理面板 ==================== */
-
-function GroupsPanel() {
-  const [groups, setGroups] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showCreate, setShowCreate] = useState(false);
-  const [newGroup, setNewGroup] = useState({ name: "", description: "", isPublic: true });
-  const [creating, setCreating] = useState(false);
-
-  useEffect(() => {
-    fetchGroups();
-  }, []);
-
-  function fetchGroups() {
-    setLoading(true);
-    fetch("/api/groups")
-      .then((r) => r.json())
-      .then((data) => {
-        setGroups(data.groups || []);
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  }
-
-  async function handleCreate() {
-    if (!newGroup.name.trim()) return toast.error("请输入群组名称");
-    setCreating(true);
-    const res = await fetch("/api/groups", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newGroup),
-    });
-    const data = await res.json();
-    if (data.group) {
-      setGroups((prev) => [data.group, ...prev]);
-      setShowCreate(false);
-      setNewGroup({ name: "", description: "", isPublic: true });
-      toast.success("群组创建成功");
-    } else {
-      toast.error(data.error || "创建失败");
-    }
-    setCreating(false);
-  }
-
-  async function handleDelete(groupId: string, groupName: string) {
-    if (!confirm(`确定要删除群组「${groupName}」吗？此操作不可撤销。`)) return;
-    const res = await fetch(`/api/groups/${groupId}`, { method: "DELETE" });
-    if (res.ok) {
-      setGroups((prev) => prev.filter((g) => g.id !== groupId));
-      toast.success("群组已删除");
-    } else {
-      toast.error("删除失败");
-    }
-  }
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-48">
-        <Loader2 className="w-5 h-5 text-primary animate-spin" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      {/* 统计与操作 */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-3">
-          <StatCard value={groups.length} label="群组总数" color="primary" compact />
-          <StatCard value={groups.reduce((s, g) => s + (g._count?.members || 0), 0)} label="群组成员" color="emerald" compact />
-        </div>
-        <button
-          onClick={() => setShowCreate(!showCreate)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-all"
-        >
-          <Plus className="w-4 h-4" /> 创建群组
-        </button>
-      </div>
-
-      {/* 创建表单 */}
-      {showCreate && (
-        <div className="bg-card border border-border rounded-2xl p-5 animate-in slide-in-from-top-4">
-          <h3 className="font-semibold text-sm mb-4">创建新群组</h3>
-          <div className="space-y-3">
-            <input
-              value={newGroup.name}
-              onChange={(e) => setNewGroup({ ...newGroup, name: e.target.value })}
-              placeholder="群组名称"
-              className="w-full px-4 py-2.5 bg-muted/50 border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors"
-            />
-            <textarea
-              value={newGroup.description}
-              onChange={(e) => setNewGroup({ ...newGroup, description: e.target.value })}
-              placeholder="群组描述（可选）"
-              rows={2}
-              className="w-full px-4 py-2.5 bg-muted/50 border border-border rounded-xl text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary resize-none transition-colors"
-            />
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setNewGroup({ ...newGroup, isPublic: true })}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  newGroup.isPublic
-                    ? "bg-primary/10 text-primary ring-1 ring-primary/20"
-                    : "text-muted-foreground hover:bg-muted"
-                }`}
-              >
-                <Globe className="w-3.5 h-3.5" /> 公开
-              </button>
-              <button
-                type="button"
-                onClick={() => setNewGroup({ ...newGroup, isPublic: false })}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  !newGroup.isPublic
-                    ? "bg-primary/10 text-primary ring-1 ring-primary/20"
-                    : "text-muted-foreground hover:bg-muted"
-                }`}
-              >
-                <Lock className="w-3.5 h-3.5" /> 邀请制
-              </button>
-            </div>
-            <div className="flex gap-2 pt-1">
-              <button
-                onClick={handleCreate}
-                disabled={creating}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-all flex items-center gap-1.5"
-              >
-                {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                创建
-              </button>
-              <button
-                onClick={() => setShowCreate(false)}
-                className="px-4 py-2 bg-muted text-foreground rounded-xl text-sm hover:bg-muted/80 transition-all"
-              >
-                取消
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 群组列表 */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden">
-        {groups.length === 0 ? (
-          <div className="text-center py-16 text-muted-foreground">
-            <Users className="w-12 h-12 mx-auto opacity-20 mb-3" />
-            <p className="text-sm">暂无群组，点击上方按钮创建</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-border">
-            {groups.map((g) => (
-              <div
-                key={g.id}
-                className="flex items-center gap-4 px-5 py-4 hover:bg-muted/30 transition-colors"
-              >
-                {/* 图标 */}
-                <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
-                  {g.type === "official" ? (
-                    <Building2 className="w-5 h-5 text-primary" />
-                  ) : (
-                    <Hash className="w-5 h-5 text-primary" />
-                  )}
-                </div>
-
-                {/* 信息 */}
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-semibold text-sm truncate">{g.name}</h4>
-                  {g.description && (
-                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{g.description}</p>
-                  )}
-                  <div className="flex items-center gap-3 mt-1.5">
-                    <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                      <Users className="w-3 h-3" />
-                      {g._count?.members || 0} 人
-                    </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                      {g.isPublic ? "公开" : "邀请制"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* 操作按钮 */}
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <Link
-                    href={`/groups/${g.id}`}
-                    className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                    title="查看详情"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </Link>
-                  <button
-                    onClick={() => handleDelete(g.id, g.name)}
-                    className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
-                    title="删除群组"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 /* ==================== 贴吧管理面板 ==================== */
 

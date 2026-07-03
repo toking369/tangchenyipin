@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useRef, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -118,17 +118,35 @@ function PreviewCard({
 
 export default function ForumCreatePage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+
+  // 从 URL 参数预填 type/category（点击首页"提建议"横幅时携带）
+  const urlType = searchParams.get("type");
+  const urlCategory = searchParams.get("category");
+  const isSuggestionMode = urlType === "suggestion" || urlCategory === "feedback";
+
   const [form, setForm] = useState({
-    type: "discussion",
-    category: "daily",
+    type: urlType ?? "discussion",
+    category: urlCategory ?? "daily",
     title: "",
     content: "",
   });
+
+  // 若 URL 参数在客户端 hydration 后到达，同步到 form
+  useEffect(() => {
+    if (urlType && urlType !== form.type) {
+      setForm((f) => ({ ...f, type: urlType }));
+    }
+    if (urlCategory && urlCategory !== form.category) {
+      setForm((f) => ({ ...f, category: urlCategory }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlType, urlCategory]);
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);
@@ -204,6 +222,21 @@ export default function ForumCreatePage() {
         </button>
       </div>
 
+      {/* 提建议模式提示条 */}
+      {isSuggestionMode && (
+        <div className="flex items-start gap-3 px-4 py-3 rounded-2xl border border-primary/30 bg-primary/5">
+          <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center flex-shrink-0">
+            <Lightbulb className="w-4 h-4 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-sm">提建议 / 提需求模式</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              您的建议会被认真阅读并用于持续优化社区平台。请尽量描述具体场景与期望效果，便于改进落地。
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 主内容 - 双栏布局 */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
         {/* 左侧：表单 */}
@@ -265,7 +298,11 @@ export default function ForumCreatePage() {
               <input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="如：有邻居会修抽油烟机吗？"
+                placeholder={
+                  isSuggestionMode
+                    ? "如：希望增加某个功能 / 建议优化某处交互"
+                    : "如：有邻居会修抽油烟机吗？"
+                }
                 className="w-full px-3 py-2.5 bg-muted/50 border border-border rounded-lg text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
               />
             </div>
@@ -290,7 +327,11 @@ export default function ForumCreatePage() {
                   el.style.height = "auto";
                   el.style.height = el.scrollHeight + "px";
                 }}
-                placeholder="详细描述你想分享或求助的内容..."
+                placeholder={
+                  isSuggestionMode
+                    ? "请描述：当前遇到的问题 / 期望的行为 / 建议的改进方案 ..."
+                    : "详细描述你想分享或求助的内容..."
+                }
                 rows={6}
                 className="w-full px-3 py-2.5 bg-muted/50 border border-border rounded-lg text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none overflow-hidden"
               />

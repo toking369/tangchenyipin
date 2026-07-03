@@ -21,44 +21,7 @@ export interface InviteCodeRecord {
   createdAt: string;
 }
 
-export interface GroupRecord {
-  id: string;
-  name: string;
-  description?: string;
-  coverImage?: string;
-  type: string;
-  isPublic: boolean;
-  createdBy: string;
-  createdAt: string;
-  _count?: { members: number };
-}
 
-export interface MessageRecord {
-  id: string;
-  groupId: string;
-  userId: string;
-  content: string;
-  type: string;
-  createdAt: string;
-  sender: {
-    id: string;
-    name: string;
-    avatar?: string;
-  };
-}
-
-export interface VoteRecord {
-  id: string;
-  title: string;
-  description?: string;
-  options: string[];
-  type: "single" | "multiple" | "score";
-  permissions: string;
-  endAt: string;
-  createdBy: string;
-  createdAt: string;
-  _count?: { records: number };
-}
 
 export interface MarketItemRecord {
   id: string;
@@ -79,15 +42,43 @@ export interface MarketItemRecord {
   };
 }
 
-export interface AnnouncementRecord {
+export interface ActivityRecord {
   id: string;
   title: string;
-  content: string;
-  category: string;
-  isPinned: boolean;
+  description: string;
+  startAt: string;
+  endAt?: string | null;
+  location?: string | null;
+  coverImage?: string | null;
+  maxAttendees?: number | null;
+  fee?: number | null;
+  contact?: string | null;
+  status: "open" | "closed" | "cancelled";
   createdBy: string;
   createdAt: string;
+  updatedAt: string;
   creator: {
+    id: string;
     name: string;
+    avatar?: string;
+    roomNumber?: string;
+  };
+  _count?: { signups: number };
+  signups?: ActivitySignupRecord[];
+}
+
+export interface ActivitySignupRecord {
+  id: string;
+  activityId: string;
+  userId: string;
+  note?: string | null;
+  createdAt: string;
+  user: {
+    id: string;
+    name: string;
+    avatar?: string;
+    roomNumber?: string;
   };
 }
+
+

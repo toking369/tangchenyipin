@@ -7,10 +7,8 @@ import { signOut, useSession } from "next-auth/react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import {
   Home,
-  MessageSquare,
   ShoppingBag,
-  BarChart3,
-  Megaphone,
+  Sparkles,
   User,
   Menu,
   X,
@@ -26,9 +24,7 @@ const navItems = [
   { href: "/", icon: Home, label: "首页" },
   { href: "/forum", icon: StickyNote, label: "贴吧" },
   { href: "/market", icon: ShoppingBag, label: "二手" },
-  { href: "/votes", icon: BarChart3, label: "投票" },
-  { href: "/announcements", icon: Megaphone, label: "公告" },
-  { href: "/chat", icon: MessageSquare, label: "群聊" },
+  { href: "/activities", icon: Sparkles, label: "活动" },
   { href: "/profile", icon: User, label: "我的" },
 ];
 

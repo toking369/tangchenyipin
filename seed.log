@@ -1,0 +1,10 @@
+﻿
+> tangchen-community@0.1.0 db:seed
+> npx tsx prisma/seed.ts
+
+✅ 管理员账号创建成功！
+   登录账号: admin
+   登录密码: admin123
+✅ 默认分类数据已导入: 36 条
+✅ 邀请码: Z6FF8FV2HH
+   📎 注册链接: /register?code=Z6FF8FV2HH
